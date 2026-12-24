@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>AquaFresh Water Delivery</title>
+<style>
+body{
+font-family:Arial;
+background:#eaf7ff;
+paddimg: 30px;
+}
+h1 {
+color:
+#087ca7;
+}
+table{
+width:100%;
+backkground: white;
+border-collapse:collapse;
+}
+th,td{
+padding:15px:
+border: 1px solid #ddd;
+text-align:eft;
+}
+th{
+background:#087ca7;
+color: white;
+}
+</style>
+</head>
+<body>
+<h1>AquaFresh Water Delivery</h1>
+<h2>Customer Orders</h2>
+<table>
+<tr>
+<th>Order ID</th>
+<th>Customer</th>
+<th>Product</th>
+<th>Status</th>
+<th>Details</th>
+</tr>
+{% for order in orders %}
+<tr>
+<td>{{ order.id }}</td>
+<td>{{ order.customer }}</td>
+<td>{{ order.product }}</td>
+<td>{{ order.status }}</td>
+<td><a href="/order/{{ order.id }}">View Order</a></td>
+</tr>
+{% endfor %}
+</table>
+</body>
+</html>
