@@ -23,4 +23,27 @@ This is a sample web application created for cybersecurity training.
 To build an isolated lab, identify security weaknesses, fix them, and perform retesting.
  
 
+## How to Build the Docker Image
 
+Run:
+
+sudo docker build -t aquafresh-lab .
+
+## Lab Network
+
+Create an isolated internal network:
+
+sudo docker network create --internal aquafresh-net
+
+## Start the Container
+
+sudo docker run -d --name aquafresh-container --network aquafresh-net aquafresh-lab
+
+## Isolation Verification
+
+The Docker network is configured as internal to restrict external network access.
+
+## Sample Login
+
+Username: admin
+Password: demo123
