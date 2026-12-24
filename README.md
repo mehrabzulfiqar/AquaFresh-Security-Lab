@@ -1,4 +1,4 @@
-# AquaFresh Water Deliery - Security Testing Lab
+# AquaFresh Water Delivery - Security Testing Lab
 ## Project Overview
 This is a sample web application created for cybersecurity training.
 ## Project Scope 
@@ -26,6 +26,7 @@ To build an isolated lab, identify security weaknesses, fix them, and perform re
 ## How to Build the Docker Image
 
 Run:
+```bash
 
 sudo docker build -t aquafresh-lab .
 
@@ -45,5 +46,16 @@ The Docker network is configured as internal to restrict external network access
 
 ## Sample Login
 
-Username: admin
-Password: demo123
+- Username: `admin`
+- Password: `demo123`
+## Access the Application
+
+Open the following address in your browser:
+
+http://172.18.0.2:5000
+## Important Note
+
+The container IP address may change after restarting the container. Check the current IP using:
+
+```bash
+sudo docker inspect aquafresh-container
