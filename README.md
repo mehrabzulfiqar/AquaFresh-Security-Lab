@@ -69,12 +69,27 @@ Run the application container:
 sudo docker run -d --name aquafresh-container --network aquafresh-net aquafresh-lab
 
 ## Isolation Verification
+Docker network inspection command:
 
-The Docker network is configured as an internal network to restrict external network access.
+sudo docker network inspect aquafresh-net
 
-An outbound connectivity test was performed from inside the container. The external DNS request failed, indicating that external DNS resolution was unavailable during the test.
+Verified network setting:
+
+Internal: true
+
+External connectivity test:
+
+sudo docker exec aquafresh-container python -c "import urllib.request; urllib.request.urlopen('https://example.com', timeout=5)"
+
+Observed output:
+
+Temporary failure in name resolution
+
+The external DNS request failed during testing. This confirms that external DNS resolution was unavailable from the container during this test.
+
 
 ## Application Verification
+
 
 The Flask application was tested inside the Docker container.
 
