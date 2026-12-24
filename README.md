@@ -101,3 +101,16 @@ The objective is to build an isolated lab, identify security weaknesses in the s
 ## Important Note
 
 This project is intended only for educational purposes and authorized testing within the local lab environment.
+
+## Portal URL
+
+http://172.18.0.2:5000
+
+The AquaFresh sample portal was successfully opened in Firefox.
+The login page, orders list, and order details were verified.
+
+## Snapshot
+
+Snapshot Name: AquaFresh-Lab-Before-Testing
+
+The snapshot was created before security testing.
