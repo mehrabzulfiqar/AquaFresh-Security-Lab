@@ -129,26 +129,6 @@ The login page, orders list, and order details were verified.
 Snapshot Name: AquaFresh-Lab-Before-Testing
 
 The snapshot was created before security testing.
-## Network Isolation Verification
-
-Docker network inspection command:
-
-sudo docker network inspect aquafresh-net
-
-The network configuration showed:
-
-"Internal": true
-
-External connectivity test command:
-
-sudo docker exec aquafresh-container python -c "import urllib.request; urllib.request.urlopen('https://example.com', timeout=5)"
-
-Output:
-
-Temporary failure in name resolution
-
-This confirms that external DNS resolution was unavailable during the test.
-
 ## Portal Access Verification
 
 The AquaFresh portal was opened successfully in Firefox inside the Kali Linux virtual machine at http://172.18.0.2:5000. It was not accessed directly from the Windows host browser.
