@@ -148,14 +148,21 @@ Output:
 Temporary failure in name resolution
 
 This confirms that external DNS resolution was unavailable during the test.
+
 ## Portal Access Verification
 
 The AquaFresh portal was opened successfully in Firefox inside the Kali Linux virtual machine at http://172.18.0.2:5000. It was not accessed directly from the Windows host browser.
 
+## Additional Network Tests
 
+Kali VM IP: 10.0.2.15
+Gateway: 10.0.2.2
 
-                                  
+Gateway connection test:
+Result: 101 (Connection not established)
 
+External IP test:
+Target: 8.8.8.8
+Result: 101 (Connection not established)
 
-
-                      
+These tests showed that the container could not establish connections to the tested gateway and external IP ports.
