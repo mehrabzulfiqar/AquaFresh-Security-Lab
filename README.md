@@ -2,9 +2,7 @@
 
 ## Project Overview
 
-This is a sample web application created for cybersecurity training as part of an internship task.
-
-The purpose of this project is to build an isolated lab environment for security testing.
+This is a sample web application created for cybersecurity testing.
 
 ## Project Scope
 
@@ -68,26 +66,6 @@ Run the application container:
 
 sudo docker run -d --name aquafresh-container --network aquafresh-net aquafresh-lab
 
-## Isolation Verification
-Docker network inspection command:
-
-sudo docker network inspect aquafresh-net
-
-Verified network setting:
-
-Internal: true
-
-External connectivity test:
-
-sudo docker exec aquafresh-container python -c "import urllib.request; urllib.request.urlopen('https://example.com', timeout=5)"
-
-Observed output:
-
-Temporary failure in name resolution
-
-The external DNS request failed during testing. This confirms that external DNS resolution was unavailable from the container during this test.
-
-
 ## Application Verification
 
 
@@ -133,16 +111,26 @@ The snapshot was created before security testing.
 
 The AquaFresh portal was opened successfully in Firefox inside the Kali Linux virtual machine at http://172.18.0.2:5000. It was not accessed directly from the Windows host browser.
 
-## Additional Network Tests
+## Network Isolation Verification
 
-Container IP: 172.18.0.2
+The AquaFresh container is attached to the internal Docker bridge network `aquafresh-net`.
 
-Gateway test (run from inside the container):
-Target: 10.0.2.2
-Result: 101 (Connection not established)
+**Network Configuration:**
+- Network Driver: bridge
+- Internal: true
+- Container IP: 172.18.0.2
 
-External IP test (run from inside the container):
-Target: 8.8.8.8
-Result: 101 (Connection not established)
+**DNS Test (from inside the container):**
+- Target: https://example.com
+- Result: Temporary failure in name resolution
+- Observation: DNS lookup failed.
 
-Both tests were executed inside the AquaFresh Docker container using docker exec. The tested connections could not be established.
+**Gateway Connectivity Test (from inside the container):**
+- Target: 10.0.2.2
+- Result: 101 (Connection not established)
+
+**External IP Connectivity Test (from inside the container):**
+- Target: 8.8.8.8
+- Result: 101 (Connection not established)
+
+All connectivity tests were executed from inside the AquaFresh Docker container using `docker exec`. The tested connections could not be established, and the external DNS lookup failed.
