@@ -111,7 +111,7 @@ A VirtualBox snapshot named AquaFresh-Lab-Before-Testing was created before secu
 
 ## Project Purpose
 
-The objective is to build an isolated lab, identify security weaknesses in the sample application, fix verified findings, and perform retesting.
+The objective is to build an isolated lab environment for cybersecurity testing using a sample application.
 
 ## Important Note
 
