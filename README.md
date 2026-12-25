@@ -155,14 +155,14 @@ The AquaFresh portal was opened successfully in Firefox inside the Kali Linux vi
 
 ## Additional Network Tests
 
-Kali VM IP: 10.0.2.15
-Gateway: 10.0.2.2
+Container IP: 172.18.0.2
 
-Gateway connection test:
+Gateway test (run from inside the container):
+Target: 10.0.2.2
 Result: 101 (Connection not established)
 
-External IP test:
+External IP test (run from inside the container):
 Target: 8.8.8.8
 Result: 101 (Connection not established)
 
-These tests showed that the container could not establish connections to the tested gateway and external IP ports.
+Both tests were executed inside the AquaFresh Docker container using docker exec. The tested connections could not be established.
