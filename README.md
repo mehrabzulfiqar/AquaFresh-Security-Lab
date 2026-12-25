@@ -148,3 +148,14 @@ Output:
 Temporary failure in name resolution
 
 This confirms that external DNS resolution was unavailable during the test.
+## Portal Access Verification
+
+The AquaFresh portal was opened successfully in Firefox inside the Kali Linux virtual machine at http://172.18.0.2:5000. It was not accessed directly from the Windows host browser.
+
+
+
+                                  
+
+
+
+                      
