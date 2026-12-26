@@ -10,6 +10,8 @@ If exposed, the secret may allow attackers to forge session cookies.
 
 OWASP Category:
 A02 - Cryptographic Failures
+CVSS Score: To be assessed
+Severity: Pending assessment
 
 Recommendation:
 Store the secret securely using environment variables.
@@ -25,6 +27,8 @@ Anyone who knows these credentials may access the admin portal.
 OWASP Category:
 A07 - Identification and Authentication Failures
 
+CVSS Score: To be assessed
+Severity: Pending assessment
 Recommendation:
 Use secure credential storage and password hashing.
 
@@ -43,6 +47,8 @@ Missing security headers may increase exposure to certain browser-based attacks.
 OWASP Category:
 A05 - Security Misconfiguration
 
+CVSS Score: To be assessed
+Severity: Pending assessment
 Recommendation:
 Configure appropriate HTTP security headers.
 
@@ -60,6 +66,8 @@ Missing cookie attributes may weaken session protection.
 OWASP Category:
 A05 - Security Misconfiguration
 
+CVSS Score: To be assessed
+Severity: Pending assessment
 Recommendation:
 Enable Secure and SameSite attributes where appropriate.
 
@@ -75,6 +83,8 @@ If customers should only access their own orders, this may expose other customer
 OWASP Category:
 A01 - Broken Access Control
 
+CVSS Score: To be assessed
+Severity: Pending assessment
 Recommendation:
 Verify order ownership before displaying order details.
 
@@ -83,5 +93,6 @@ Verify order ownership before displaying order details.
 - SQL injection was not confirmed.
 - Invalid login handling returned a generic error.
 - Unauthenticated order access redirected to login.
-- Order ownership issue requires confirmation of intended user permissions.
+- Order ownership issue requ
+ires confirmation of intended user permissions.
 - All testing was performed on the local isolated AquaFresh lab.
