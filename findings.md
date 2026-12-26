@@ -87,9 +87,7 @@ Enable the Secure attribute when deploying over HTTPS and configure an appropria
 
 **Evidence:**
 
-The `/order/<id>` route checks whether a user is logged in but does not verify whether the requested order belongs to that user.
-
-After logging in with the demo admin account, the following requests returned successful responses:
+After successfully logging in with the demo admin account, the following requests were made using the authenticated session:
 
 | Request | Response | Customer displayed |
 |---|---|---|
@@ -97,10 +95,11 @@ After logging in with the demo admin account, the following requests returned su
 | GET /order/102 | HTTP 200 OK | Sara |
 | GET /order/103 | HTTP 200 OK | Ahmed |
 
+The responses show that all three order detail pages were accessible through the same authenticated admin session.
+
 **Impact:**
 
-If customers are intended to access only their own orders, the missing ownership check could allow one customer to view another customer's order details, including their name, product and order status.
-
+The `/order/<id>` route checks only whether a user is logged in. It does not verify ownership of the requested order. If customer-level access restrictions are intended, an authenticated user could access another customer's order details without using that customer's account. This may expose customer names, products and order statuses, including Sara's and Ahmed's order information.
 **OWASP Category:** A01 – Broken Access Control
 
 **CVSS Score:** Not scored – customer-level authorization requires confirmation.
