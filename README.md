@@ -134,3 +134,43 @@ The AquaFresh container is attached to the internal Docker bridge network `aquaf
 - Result: 101 (Connection not established)
 
 All connectivity tests were executed from inside the AquaFresh Docker container using `docker exec`. The tested connections could not be established, and the external DNS lookup failed.
+
+## Security Assessment - Task 2
+
+The AquaFresh portal was reviewed within the local isolated lab environment.
+
+### Areas Reviewed
+
+- Portal pages and navigation
+- Login authentication
+- Session cookie configuration
+- HTTP security response headers
+- Order access controls
+- Application source code
+
+### Security Findings
+
+The assessment identified the following observations:
+
+1. Hardcoded Flask secret key.
+2. Hardcoded admin login credentials.
+3. Missing security response headers.
+4. Session cookie configuration weaknesses.
+5. Potential missing order-level authorization.
+
+### Testing Limitations
+
+- SQL injection was not confirmed.
+- Unauthenticated order access was redirected to the login page.
+- Order ownership concerns require confirmation of intended customer permissions.
+- No external systems were tested.
+
+### Evidence
+
+Screenshots and testing evidence are included in the Evidence folder.
+
+Detailed findings and recommendations are documented in `findings.md`.
+
+Portal mapping and reconnaissance observations are documented in `recon-notes.md`.
+
+All testing was conducted within the authorized local isolated lab.
