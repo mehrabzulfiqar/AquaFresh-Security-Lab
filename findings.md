@@ -12,8 +12,7 @@
 
 **Impact:**
 
-If an attacker obtains the Flask secret key, they may be able to create or modify session cookies and impersonate an authenticated user. This could allow unauthorized access to protected pages such as `/orders`, depending on the application's session validation.
-
+An attacker who obtains the Flask secret key may be able to forge a valid session cookie and impersonate an authenticated user, potentially gaining access to protected pages.
 **OWASP Category:** A02 – Cryptographic Failures
 
 **CVSS Score:** To be assessed
@@ -47,7 +46,6 @@ Use secure credential storage and password hashing.
 ## Finding 3: Missing Security Headers
 
 **Evidence:**
-
 **Request:** GET / (local AquaFresh portal)
 
 **Response:** HTTP 200 OK.
@@ -68,12 +66,18 @@ The response did not include the following security headers:
 - X-Content-Type-Options
 
 **Impact:**
+The AquaFresh login page successfully loaded inside an iframe hosted by a separate local HTML page. This confirms that the application does not currently prevent iframe embedding, increasing its exposure to potential clickjacking attacks.
 
-The absence of `X-Frame-Options` or a suitable CSP `frame-ancestors` policy may allow the portal to be embedded in another website's frame, increasing the risk of clickjacking. Missing `X-Content-Type-Options: nosniff` may also allow browsers to perform MIME-type sniffing in certain situations.
+**Additional Test – Iframe Embedding:**
 
+**Result:** Successful – login page displayed inside the iframe.
+
+**Screenshot:** `finding3-iframe-test.png`
+
+Actual clickjacking exploitation was not performed.
 **OWASP Category:** A05 – Security Misconfiguration
 
-**CVSS Score**: To be assessed
+**CVSS Score:** To be assessed
 **Severity:** Pending assessment
 **Recommendation:**
 
