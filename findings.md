@@ -73,10 +73,8 @@ The response did not include the following security headers:
 - X-Frame-Options
 - Content-Security-Policy
 - X-Content-Type-Options
-
 **Impact:**
-The AquaFresh login page successfully loaded inside an iframe hosted by a separate local HTML page. This confirms that the application does not currently prevent iframe embedding, increasing its exposure to potential clickjacking attacks.
-
+The login page can be loaded inside an iframe hosted on another page. This means an attacker could embed the genuine login page within a deceptive page and attempt to trick a user into interacting with it and entering their credentials without realizing the page is embedded. This creates a potential clickjacking risk.
 **Additional Test – Iframe Embedding:**
 
 **Result:** Successful – login page displayed inside the iframe.
@@ -135,9 +133,13 @@ After successfully logging in with the demo admin account, the following request
 
 The responses show that all three order detail pages were accessible through the same authenticated admin session.
 
+**Additional Evidence – Source-Code Review:**
+
+The `/order/<int:order_id>` route checks whether a user is logged in but does not verify whether the requested order belongs to that user.
+
 **Impact:**
 
-Any logged-in user can read any customer's order by changing the number in the URL.
+The route does not enforce order ownership. Based on the source-code review, a customer account accessing this route could potentially view another customer's order by changing the order number in the URL. This behavior was not independently verified using separate customer accounts.
 
 **OWASP Category:** A01 – Broken Access Control
 
@@ -151,8 +153,7 @@ Verify that the requested order belongs to the authenticated customer before dis
 
 **Testing Limitation:**
 
-The current lab provides a demo admin account but no separate customer accounts. Therefore, cross-customer access has not been independently demonstrated.
-
+The current lab provides a demo admin account but no separate customer accounts. Therefore, customer-level cross-customer access was not independently demonstrated.
 ---
 
 ## Testing Limitations
