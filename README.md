@@ -153,17 +153,16 @@ The AquaFresh portal was reviewed within the local isolated lab environment.
 
 The assessment identified the following observations:
 
-1. Hardcoded Flask secret key.
-2. Hardcoded admin login credentials.
-3. Missing security response headers.
-4. Session cookie configuration weaknesses.
-5. Potential missing order-level authorization.
-
+1. Hardcoded Flask Secret Key — OWASP A02: Cryptographic Failures.
+2. Hardcoded Admin Login Credentials — OWASP A07: Identification and Authentication Failures.
+3. Missing Security Headers — OWASP A05: Security Misconfiguration.
+4. Session Cookie Configuration — OWASP A05: Security Misconfiguration.
+5. Missing Order-Level Authorization Check — OWASP A01: Broken Access Control.
 ### Testing Limitations
 
 - SQL injection was not confirmed.
 - Unauthenticated order access was redirected to the login page.
-- Order ownership concerns require confirmation of intended customer permissions.
+- Customer-level cross-customer access was not demonstrated because separate customer accounts were unavailable.
 - No external systems were tested.
 
 ### Evidence
