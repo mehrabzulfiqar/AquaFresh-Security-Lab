@@ -99,10 +99,12 @@ The responses show that all three order detail pages were accessible through the
 
 **Impact:**
 
-The `/order/<id>` route checks only whether a user is logged in. It does not verify ownership of the requested order. If customer-level access restrictions are intended, an authenticated user could access another customer's order details without using that customer's account. This may expose customer names, products and order statuses, including Sara's and Ahmed's order information.
+The code does not verify whether an order belongs to the authenticated customer. Therefore, there is a risk of customer-level IDOR, which could allow one customer to access another customer's order details. However, 
+cross-customer access was not demonstrated in this lab because separate customer accounts were not available.
+
 **OWASP Category:** A01 – Broken Access Control
 
-**CVSS Score:** Not scored – customer-level authorization requires confirmation.
+**CVSS Score:** Not scored – customer-level access requires further verification.
 
 **Severity:** Pending confirmation.
 
@@ -120,6 +122,5 @@ The current lab provides a demo admin account but no separate customer accounts.
   - Invalid password test: POST / with username=admin and password=wrong123 returned HTTP 200 with "Invalid username or password".
   - SQL injection probe: POST / with a quote character in the username returned HTTP 200; no SQL error was observed.
 - Unauthenticated order access redirected to login.
-- Order ownership issue requires confirmation of intended user permissions.
-ires confirmation of intended user permissions.
+- Customer-level cross-customer access was not demonstrated because separate customer accounts were unavailable.
 - All testing was performed on the local isolated AquaFresh lab.
