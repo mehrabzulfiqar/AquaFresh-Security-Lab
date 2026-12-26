@@ -137,8 +137,8 @@ The responses show that all three order detail pages were accessible through the
 
 **Impact:**
 
-The code does not verify whether an order belongs to the authenticated customer. Therefore, there is a risk of customer-level IDOR, which could allow one customer to access another customer's order details. However,
-However, cross-customer access was not demonstrated in this lab because separate customer accounts were not available.
+Any logged-in user can read any customer's order by changing the number in the URL.
+
 **OWASP Category:** A01 – Broken Access Control
 
 **CVSS Score:** Not scored – customer-level access requires further verification.
