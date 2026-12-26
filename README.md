@@ -131,6 +131,7 @@ The AquaFresh container is attached to the internal Docker bridge network `aquaf
 
 **External IP Connectivity Test (from inside the container):**
 - Target: 8.8.8.8
+
 - Result: 101 (Connection not established)
 
 All connectivity tests were executed from inside the AquaFresh Docker container using `docker exec`. The tested connections could not be established, and the external DNS lookup failed.
