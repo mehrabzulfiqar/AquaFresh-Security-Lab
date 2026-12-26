@@ -11,8 +11,7 @@
 **Observation:** A fixed secret key is assigned directly in the application code. No HTTP request was needed to identify this code-level issue.
 
 **Impact:**
-
-An attacker who obtains the Flask secret key may be able to forge a valid session cookie and impersonate an authenticated user, potentially gaining access to protected pages.
+Anyone who obtains the Flask secret key can create a valid signed session cookie containing an arbitrary username. Because the application trusts the signed session data, the attacker can impersonate that user and access protected pages.
 
 **OWASP Category:** A02 – Cryptographic Failures
 
@@ -31,20 +30,23 @@ Store the secret securely using environment variables. Do not publish the secret
 **Evidence:**
 app.py contains hardcoded admin credentials.
 
-**Evidence type:**  Source-code review (app.py, line 18).
+**Evidence type:** Source-code review (app.py, line 18).
+
 **Observation:** The application compares login inputs against fixed credentials in the source code.
 
 **Request:** POST / with username=admin and password=demo123
+
 **Response:** HTTP 302 Found; Location: /orders.
 
 **Impact:**
-Anyone who knows these credentials may access the admin portal.
+An attacker who knows these credentials can log in as admin and see every customer's orders.
 
 **OWASP Category:** A07 – Identification and Authentication Failures
 
-**CVSS Score:**  To be assessed
+**CVSS Score:** To be assessed
 
-**Severity:**  Pending assessment
+**Severity:** Pending assessment
+
 **Recommendation:**
 Use secure credential storage and password hashing.
 
