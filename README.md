@@ -168,7 +168,7 @@ The assessment identified the following observations:
 
 ### Evidence
 
-Screenshots and testing evidence are included in the Evidence folder.
+Screenshots 01-28 are uploaded in the repository root. Supporting evidence notes are available in the Evidence folder.
 
 Detailed findings and recommendations are documented in `findings.md`.
 
