@@ -1,0 +1,5 @@
+I mapped the AquaFresh portal pages, inputs, navigation and order links. I tested login handling, order access, HTTP security headers and session cookie configuration in my isolated local lab. I documented five security observations with evidence, impact, OWASP categories and recommendations.
+
+The most challenging part was understanding HTTP requests and responses and checking session and order access behavior.
+
+SQL injection was not confirmed. Order-level authorization could not be fully confirmed because the intended customer ownership rules were not defined. No external systems were tested.

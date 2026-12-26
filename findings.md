@@ -112,6 +112,6 @@ Verify order ownership before displaying order details.
   - Invalid password test: POST / with username=admin and password=wrong123 returned HTTP 200 with "Invalid username or password".
   - SQL injection probe: POST / with a quote character in the username returned HTTP 200; no SQL error was observed.
 - Unauthenticated order access redirected to login.
-- Order ownership issue requ
+- Order ownership issue requires confirmation of intended user permissions.
 ires confirmation of intended user permissions.
 - All testing was performed on the local isolated AquaFresh lab.
