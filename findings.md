@@ -46,23 +46,37 @@ Use secure credential storage and password hashing.
 
 ## Finding 3: Missing Security Headers
 
-Evidence:
-Request: GET / (HTTP request to the local portal)
-The HTTP response did not include:
+**Evidence:**
+
+**Request:** GET / (local AquaFresh portal)
+
+**Response:** HTTP 200 OK.
+
+Actual response headers inspected:
+
+```text
+Server: Werkzeug/3.1.9 Python/3.11.18
+Content-Type: text/html; charset=utf-8
+Content-Length: 1198
+Connection: close
+```
+
+The response did not include the following security headers:
+
 - X-Frame-Options
 - Content-Security-Policy
 - X-Content-Type-Options
-Response: HTTP 200 OK. The response did not include X-Frame-Options, Content-Security-Policy, or X-Content-Type-Options.
 
-Impact:
+**Impact:**
 
 The absence of `X-Frame-Options` or a suitable CSP `frame-ancestors` policy may allow the portal to be embedded in another website's frame, increasing the risk of clickjacking. Missing `X-Content-Type-Options: nosniff` may also allow browsers to perform MIME-type sniffing in certain situations.
-OWASP Category:
-A05 - Security Misconfiguration
 
-CVSS Score: To be assessed
-Severity: Pending assessment
-Recommendation:
+**OWASP Category:** A05 – Security Misconfiguration
+
+**CVSS Score**: To be assessed
+**Severity:** Pending assessment
+**Recommendation:**
+
 Configure X-Frame-Options or CSP frame-ancestors, X-Content-Type-Options: nosniff, and an appropriate Content-Security-Policy.
 ## Finding 4: Session Cookie Configuration
 
