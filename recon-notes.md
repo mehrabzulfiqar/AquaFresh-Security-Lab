@@ -51,3 +51,7 @@ Order Details:
 
 Testing was performed only on the local isolated AquaFresh lab.
 No external systems or real customer data were tested.
+
+## Scope Clarification
+
+The URL http://172.18.0.2:5000 is the private container IP address of the AquaFresh lab running on my own Docker internal network. It is not a real public website or third-party system. All testing was performed within this isolated lab environment.
