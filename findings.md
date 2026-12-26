@@ -82,29 +82,37 @@ Severity: Pending assessment
 Recommendation:
 Enable Secure and SameSite attributes where appropriate.
 
-## Finding 5: Potential Missing Order-Level Authorization
+## Finding 5: Missing Order-Level Authorization Check
 
-Evidence:
-Authenticated admin session accessed sample order 102.
-The reviewed route checks login status but does not visibly check order ownership.
+**Evidence:**
 
-Request 1: GET /order/101 (without authentication)
-Response 1: HTTP 302 Found; Location: / (login page)
+The `/order/<id>` route checks whether a user is logged in but does not verify whether the requested order belongs to that user.
 
-Request 2: GET /order/102 (with authenticated admin session)
-Response 2: HTTP 200 OK; order details for customer Sara were displayed.
+After logging in with the demo admin account, the following requests returned successful responses:
 
-Impact:
-If customers should only access their own orders, this may expose other customers' information.
+| Request | Response | Customer displayed |
+|---|---|---|
+| GET /order/101 | HTTP 200 OK | Ali |
+| GET /order/102 | HTTP 200 OK | Sara |
+| GET /order/103 | HTTP 200 OK | Ahmed |
 
-OWASP Category:
-A01 - Broken Access Control
+**Impact:**
 
-CVSS Score: Not Scored - Requires authorization model confirmation
-Severity: Unconfirmed
-Recommendation:
-Verify order ownership before displaying order details.
+If customers are intended to access only their own orders, the missing ownership check could allow one customer to view another customer's order details, including their name, product and order status.
 
+**OWASP Category:** A01 – Broken Access Control
+
+**CVSS Score:** Not scored – customer-level authorization requires confirmation.
+
+**Severity:** Pending confirmation.
+
+**Recommendation:**
+
+Verify that the requested order belongs to the authenticated customer before displaying its details.
+
+**Testing Limitation:**
+
+The current lab provides a demo admin account but no separate customer accounts. Therefore, cross-customer access has not been independently demonstrated.
 ## Testing Limitations
 
 - SQL injection was not confirmed.
