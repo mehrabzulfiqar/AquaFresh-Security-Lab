@@ -13,6 +13,7 @@
 **Impact:**
 
 An attacker who obtains the Flask secret key may be able to forge a valid session cookie and impersonate an authenticated user, potentially gaining access to protected pages.
+
 **OWASP Category:** A02 – Cryptographic Failures
 
 **CVSS Score:** To be assessed
@@ -22,26 +23,32 @@ An attacker who obtains the Flask secret key may be able to forge a valid sessio
 **Recommendation:**
 
 Store the secret securely using environment variables. Do not publish the secret key in a public repository, and rotate it if exposed.
+
+---
+
 ## Finding 2: Hardcoded Login Credentials
 
-Evidence:
+**Evidence:**
 app.py contains hardcoded admin credentials.
-Evidence type: Source-code review (app.py, line 18).
-Observation: The application compares login inputs against fixed credentials in the source code.
 
-Request: POST / with username=admin and password=demo123
-Response: HTTP 302 Found; Location: /orders.
+**Evidence type:**  Source-code review (app.py, line 18).
+**Observation:** The application compares login inputs against fixed credentials in the source code.
 
-Impact:
+**Request:** POST / with username=admin and password=demo123
+**Response:** HTTP 302 Found; Location: /orders.
+
+**Impact:**
 Anyone who knows these credentials may access the admin portal.
 
-OWASP Category:
-A07 - Identification and Authentication Failures
+**OWASP Category:** A07 – Identification and Authentication Failures
 
-CVSS Score: To be assessed
-Severity: Pending assessment
-Recommendation:
+**CVSS Score:**  To be assessed
+
+**Severity:**  Pending assessment
+**Recommendation:**
 Use secure credential storage and password hashing.
+
+---
 
 ## Finding 3: Missing Security Headers
 
@@ -75,32 +82,43 @@ The AquaFresh login page successfully loaded inside an iframe hosted by a separa
 **Screenshot:** `finding3-iframe-test.png`
 
 Actual clickjacking exploitation was not performed.
+
 **OWASP Category:** A05 – Security Misconfiguration
 
 **CVSS Score:** To be assessed
+
 **Severity:** Pending assessment
+
 **Recommendation:**
 
 Configure X-Frame-Options or CSP frame-ancestors, X-Content-Type-Options: nosniff, and an appropriate Content-Security-Policy.
+
+---
+
 ## Finding 4: Session Cookie Configuration
 
-Evidence:
-Request: POST / with valid demo login credentials
+**Evidence:**
+**Request:** POST / with valid demo login credentials
 Session cookie inspection showed:
 - Secure: False
 - HttpOnly: True
 - SameSite: Not specified
-Response: HTTP 302 Found. Set-Cookie attributes: HttpOnly and Path=/. Secure and SameSite were not specified.
+**Response:**  HTTP 302 Found. Set-Cookie attributes: HttpOnly and Path=/. Secure and SameSite were not specified.
 
-Impact:
+**Impact:**
 The absence of the Secure attribute means the session cookie may be transmitted over unencrypted HTTP connections, exposing it to interception on an insecure network. The SameSite attribute is also not explicitly configured, which may increase CSRF risk depending on browser defaults and application behavior. The HttpOnly attribute is enabled, which helps protect the cookie from JavaScript access.
-OWASP Category:
-A05 - Security Misconfiguration
 
-CVSS Score: To be assessed
-Severity: Pending assessment
-Recommendation:
+**OWASP Category:** A05 – Security Misconfiguration
+
+**CVSS Score:** To be assessed
+
+**Severity:** Pending assessment
+
+**Recommendation:**
 Enable the Secure attribute when deploying over HTTPS and configure an appropriate SameSite policy, such as Lax. Keep HttpOnly enabled.
+
+---
+
 ## Finding 5: Missing Order-Level Authorization Check
 
 **Evidence:**
@@ -117,9 +135,8 @@ The responses show that all three order detail pages were accessible through the
 
 **Impact:**
 
-The code does not verify whether an order belongs to the authenticated customer. Therefore, there is a risk of customer-level IDOR, which could allow one customer to access another customer's order details. However, 
-cross-customer access was not demonstrated in this lab because separate customer accounts were not available.
-
+The code does not verify whether an order belongs to the authenticated customer. Therefore, there is a risk of customer-level IDOR, which could allow one customer to access another customer's order details. However,
+However, cross-customer access was not demonstrated in this lab because separate customer accounts were not available.
 **OWASP Category:** A01 – Broken Access Control
 
 **CVSS Score:** Not scored – customer-level access requires further verification.
@@ -133,6 +150,9 @@ Verify that the requested order belongs to the authenticated customer before dis
 **Testing Limitation:**
 
 The current lab provides a demo admin account but no separate customer accounts. Therefore, cross-customer access has not been independently demonstrated.
+
+---
+
 ## Testing Limitations
 
 - SQL injection was not confirmed.
