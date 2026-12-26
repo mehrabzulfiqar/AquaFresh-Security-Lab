@@ -11,7 +11,7 @@
 **Observation:** A fixed secret key is assigned directly in the application code. No HTTP request was needed to identify this code-level issue.
 
 **Impact:**
-Anyone who obtains the Flask secret key can create a valid signed session cookie containing an arbitrary username. Because the application trusts the signed session data, the attacker can impersonate that user and access protected pages.
+The Flask secret key is hardcoded in app.py, which is available in the public GitHub repository. Anyone who can access the public repository can read the key. With this key, an attacker can create a valid signed session cookie containing an arbitrary username. Because the application trusts the signed session data, the attacker can impersonate that user and access protected pages.
 
 **OWASP Category:** A02 – Cryptographic Failures
 
