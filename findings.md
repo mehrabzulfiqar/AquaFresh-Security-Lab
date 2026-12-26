@@ -2,23 +2,27 @@
 
 ## Finding 1: Hardcoded Secret Key
 
-Evidence:
-app.py line 4 contains a hardcoded Flask secret key.
-Evidence type: Source-code review (app.py, line 4).
-Observation: A fixed secret key is assigned directly in the application code.
-Note: No HTTP request was needed to identify this code-level issue.
+**Evidence:**
 
-Impact:
-If exposed, the secret may allow attackers to forge session cookies.
+`app.py` line 4 contains a hardcoded Flask secret key.
 
-OWASP Category:
-A02 - Cryptographic Failures
-CVSS Score: To be assessed
-Severity: Pending assessment
+**Evidence type:** Source-code review (`app.py`, line 4).
 
-Recommendation:
-Store the secret securely using environment variables.
+**Observation:** A fixed secret key is assigned directly in the application code. No HTTP request was needed to identify this code-level issue.
 
+**Impact:**
+
+If an attacker obtains the Flask secret key, they may be able to create or modify session cookies and impersonate an authenticated user. This could allow unauthorized access to protected pages such as `/orders`, depending on the application's session validation.
+
+**OWASP Category:** A02 – Cryptographic Failures
+
+**CVSS Score:** To be assessed
+
+**Severity:** Pending assessment
+
+**Recommendation:**
+
+Store the secret securely using environment variables. Do not publish the secret key in a public repository, and rotate it if exposed.
 ## Finding 2: Hardcoded Login Credentials
 
 Evidence:
@@ -51,16 +55,15 @@ The HTTP response did not include:
 Response: HTTP 200 OK. The response did not include X-Frame-Options, Content-Security-Policy, or X-Content-Type-Options.
 
 Impact:
-Missing security headers may increase exposure to certain browser-based attacks.
 
+The absence of `X-Frame-Options` or a suitable CSP `frame-ancestors` policy may allow the portal to be embedded in another website's frame, increasing the risk of clickjacking. Missing `X-Content-Type-Options: nosniff` may also allow browsers to perform MIME-type sniffing in certain situations.
 OWASP Category:
 A05 - Security Misconfiguration
 
 CVSS Score: To be assessed
 Severity: Pending assessment
 Recommendation:
-Configure appropriate HTTP security headers.
-
+Configure X-Frame-Options or CSP frame-ancestors, X-Content-Type-Options: nosniff, and an appropriate Content-Security-Policy.
 ## Finding 4: Session Cookie Configuration
 
 Evidence:
@@ -72,16 +75,14 @@ Session cookie inspection showed:
 Response: HTTP 302 Found. Set-Cookie attributes: HttpOnly and Path=/. Secure and SameSite were not specified.
 
 Impact:
-Missing cookie attributes may weaken session protection.
-
+The absence of the Secure attribute means the session cookie may be transmitted over unencrypted HTTP connections, exposing it to interception on an insecure network. The SameSite attribute is also not explicitly configured, which may increase CSRF risk depending on browser defaults and application behavior. The HttpOnly attribute is enabled, which helps protect the cookie from JavaScript access.
 OWASP Category:
 A05 - Security Misconfiguration
 
 CVSS Score: To be assessed
 Severity: Pending assessment
 Recommendation:
-Enable Secure and SameSite attributes where appropriate.
-
+Enable the Secure attribute when deploying over HTTPS and configure an appropriate SameSite policy, such as Lax. Keep HttpOnly enabled.
 ## Finding 5: Missing Order-Level Authorization Check
 
 **Evidence:**
