@@ -16,7 +16,6 @@ def add_security_headers(response):
     return response
 # Secure secret key from environment variable
 secret_key = os.environ.get("AQUAFRESH_SECRET_KEY")
-
 if not secret_key:
     raise RuntimeError("AQUAFRESH_SECRET_KEY is required")
 

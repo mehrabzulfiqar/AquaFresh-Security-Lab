@@ -109,9 +109,9 @@ The absence of the Secure attribute means the session cookie may be transmitted 
 
 **OWASP Category:** A05 – Security Misconfiguration
 
-**CVSS Score:** To be assessed
-
-**Severity:** Pending assessment
+**CVSS v3.1:** Not scored
+**Reason:** Secure cookie transmission could not be assessed under the local HTTP-only lab environment.
+**Status:** Partially fixed and retested
 
 **Recommendation:**
 Enable the Secure attribute when deploying over HTTPS and configure an appropriate SameSite policy, such as Lax. Keep HttpOnly enabled.
