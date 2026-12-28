@@ -34,8 +34,7 @@ app.py contains hardcoded admin credentials.
 
 **Observation:** The application compares login inputs against fixed credentials in the source code.
 
-**Request:** POST / with username=admin and password=demo123
-
+**Request:** POST / with the original demo credentials (password redacted).
 **Response:** HTTP 302 Found; Location: /orders.
 
 **Impact:**
@@ -123,7 +122,7 @@ Enable the Secure attribute when deploying over HTTPS and configure an appropria
 
 **Evidence:**
 
-After successfully logging in with the demo admin account, the following requests were made using the authenticated session:
+After successfully logging in with the demo admin account, the following requests were tested:
 
 | Request | Response | Customer displayed |
 |---|---|---|
@@ -131,29 +130,29 @@ After successfully logging in with the demo admin account, the following request
 | GET /order/102 | HTTP 200 OK | Sara |
 | GET /order/103 | HTTP 200 OK | Ahmed |
 
-The responses show that all three order detail pages were accessible through the same authenticated admin session.
+All three order detail pages were accessible through the same authenticated admin account.
 
 **Additional Evidence – Source-Code Review:**
 
-The `/order/<int:order_id>` route checks whether a user is logged in but does not verify whether the requested order belongs to that user.
+The `/order/<int:order_id>` route checks whether a user is logged in but does not verify order ownership.
 
 **Impact:**
 
-The route does not enforce order ownership. Based on the source-code review, a customer account accessing this route could potentially view another customer's order by changing the order number in the URL. This behavior was not independently verified using separate customer accounts.
+The application does not currently demonstrate customer-level ownership enforcement. Unauthorized customer access has not been confirmed.
 
 **OWASP Category:** A01 – Broken Access Control
 
-**CVSS Score:** Not scored – customer-level access requires further verification.
+**CVSS Score:** Not scored – further verification required.
 
-**Severity:** Pending confirmation.
+**Severity:** Unconfirmed.
 
 **Recommendation:**
 
-Verify that the requested order belongs to the authenticated customer before displaying its details.
+Implement customer-specific authentication and verify that each requested order belongs to the authenticated customer before displaying its details.
 
 **Testing Limitation:**
 
-The current lab provides a demo admin account but no separate customer accounts. Therefore, customer-level cross-customer access was not independently demonstrated.
+The current lab provides a demo admin account but no separate customer accounts. Therefore, cross-customer access could not be independently tested. The three successful requests demonstrate admin access only.
 ---
 
 ## Testing Limitations

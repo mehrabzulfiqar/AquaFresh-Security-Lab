@@ -1,0 +1,6 @@
+Login retest:
+HTTP status: 200
+Final page: /orders
+HttpOnly: True
+SameSite: Lax
+Secure: False (local HTTP lab; production should use HTTPS)

@@ -32,8 +32,7 @@ This is a sample web application created for cybersecurity testing.
 ## Sample Login Credentials
 
 - Username: admin
-- Password: demo123
-
+- Password: Configured securely using environment variables
 ## Project Structure
 
 AquaFresh-Lab/
