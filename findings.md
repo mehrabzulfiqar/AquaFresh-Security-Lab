@@ -4,20 +4,24 @@
 
 **Evidence:**
 
-`app.py` line 4 contains a hardcoded Flask secret key.
+`app.py` loads the Flask secret key from the `AQUAFRESH_SECRET_KEY` environment variable.
 
-**Evidence type:** Source-code review (`app.py`, line 4).
+**Evidence type:** Source-code review (`app.py`).
 
 **Observation:** A fixed secret key is assigned directly in the application code. No HTTP request was needed to identify this code-level issue.
 
 **Impact:**
-The Flask secret key is hardcoded in app.py, which is available in the public GitHub repository. Anyone who can access the public repository can read the key. With this key, an attacker can create a valid signed session cookie containing an arbitrary username. Because the application trusts the signed session data, the attacker can impersonate that user and access protected pages.
+The original hardcoded Flask secret key could allow an attacker with access to the exposed key to forge session cookies. The issue was remediated by loading the secret key from the `AQUAFRESH_SECRET_KEY` environment variable. The application now refuses to start if the variable is missing.
+
+**Remediation Status:** Fixed. Environment-based configuration implemented.
 
 **OWASP Category:** A02 – Cryptographic Failures
 
-**CVSS Score:** To be assessed
+**CVSS v3.1:** Not scored
 
-**Severity:** Pending assessment
+**Reason:** The original secret key exposure was identified through source-code review. The remediation was verified, but exploitation was not independently retested.
+
+**Status:** Fixed and configuration verified.
 
 **Recommendation:**
 
@@ -28,9 +32,12 @@ Store the secret securely using environment variables. Do not publish the secret
 ## Finding 2: Hardcoded Login Credentials
 
 **Evidence:**
-app.py contains hardcoded admin credentials.
 
-**Evidence type:** Source-code review (app.py, line 18).
+**Evidence:**
+
+The original application contained hardcoded admin credentials.
+
+**Evidence type:** Source-code review of the original application (`app.py`).
 
 **Observation:** The application compares login inputs against fixed credentials in the source code.
 
@@ -38,14 +45,17 @@ app.py contains hardcoded admin credentials.
 **Response:** HTTP 302 Found; Location: /orders.
 
 **Impact:**
-An attacker who knows these credentials can log in as admin and see every customer's orders.
+The original hardcoded admin credentials could allow unauthorized users to access the administrative orders page. The issue was remediated by moving the admin username and password hash into environment variables. Password verification is performed using `check_password_hash()`.
 
+**Remediation Status:** Fixed. Environment-based credentials and password-hash verification implemented.
 **OWASP Category:** A07 – Identification and Authentication Failures
 
-**CVSS Score:** To be assessed
+**CVSS v3.1:** Not scored
 
-**Severity:** Pending assessment
+**Reason:** The original hardcoded credentials were identified through source-code review. The remediation was verified in the application code, but independent post-fix authentication retest evidence was not recorded.
 
+**Status:** Fixed in code. Environment-based credentials and password-hash verification implemented.
+**Severity:** Not assessed – CVSS not scored.
 **Recommendation:**
 Use secure credential storage and password hashing.
 
@@ -73,7 +83,9 @@ The response did not include the following security headers:
 - Content-Security-Policy
 - X-Content-Type-Options
 **Impact:**
-The login page can be loaded inside an iframe hosted on another page. This means an attacker could embed the genuine login page within a deceptive page and attempt to trick a user into interacting with it and entering their credentials without realizing the page is embedded. This creates a potential clickjacking risk.
+The original application did not include important browser security headers. This could increase exposure to risks such as MIME-type sniffing and clickjacking. The issue was addressed by adding X-Content-Type-Options, X-Frame-Options, and Content-Security-Policy headers.
+
+**Remediation Status:** Fixed and retested. The application returned HTTP 200 with all three security headers present.
 **Additional Test – Iframe Embedding:**
 
 **Result:** Successful – login page displayed inside the iframe.
@@ -84,9 +96,9 @@ Actual clickjacking exploitation was not performed.
 
 **OWASP Category:** A05 – Security Misconfiguration
 
-**CVSS Score:** To be assessed
+**CVSS v3.1:** Not scored
 
-**Severity:** Pending assessment
+**Reason:** Missing security headers were identified, but no exploitable security impact was demonstrated.
 
 **Recommendation:**
 
@@ -103,6 +115,16 @@ Session cookie inspection showed:
 - HttpOnly: True
 - SameSite: Not specified
 **Response:**  HTTP 302 Found. Set-Cookie attributes: HttpOnly and Path=/. Secure and SameSite were not specified.
+**After Remediation / Retest:**
+
+HTTP Status: 200
+Final page: /orders
+Session cookie attributes:
+- HttpOnly: True
+- SameSite: Lax
+- Secure: False (local HTTP lab; production should use HTTPS)
+
+Retest evidence: `evidence-finding4-after.txt`
 
 **Impact:**
 The absence of the Secure attribute means the session cookie may be transmitted over unencrypted HTTP connections, exposing it to interception on an insecure network. The SameSite attribute is also not explicitly configured, which may increase CSRF risk depending on browser defaults and application behavior. The HttpOnly attribute is enabled, which helps protect the cookie from JavaScript access.
@@ -136,6 +158,9 @@ All three order detail pages were accessible through the same authenticated admi
 
 The `/order/<int:order_id>` route checks whether a user is logged in but does not verify order ownership.
 
+**Testing Limitation:**
+Only the admin account was available. Customer-level access and cross-customer authorization were not tested. Therefore, unauthorized customer access remains unconfirmed.
+
 **Impact:**
 
 The application does not currently demonstrate customer-level ownership enforcement. Unauthorized customer access has not been confirmed.
@@ -150,9 +175,6 @@ The application does not currently demonstrate customer-level ownership enforcem
 
 Implement customer-specific authentication and verify that each requested order belongs to the authenticated customer before displaying its details.
 
-**Testing Limitation:**
-
-The current lab provides a demo admin account but no separate customer accounts. Therefore, cross-customer access could not be independently tested. The three successful requests demonstrate admin access only.
 ---
 
 ## Testing Limitations
