@@ -6,3 +6,4 @@ venv/
 cookies.txt
 app_backup.py
 container-info.txt
+customer_passwords.env

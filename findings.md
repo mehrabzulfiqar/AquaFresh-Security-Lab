@@ -32,9 +32,13 @@ Exposure of the Flask secret key could allow session cookie forgery and unauthor
 
 **Remediation Status:** Fixed in current code; independent exploit retest not performed.
 
-**CVSS v3.1:** Not assigned – final scoring requires validation.
+**CVSS v3.1:** 7.5 – High (Conditional assessment).
 
-**Scoring Limitation:** Historical network accessibility and actual session-forgery impact were not independently verified. A numerical score cannot be justified from the available evidence.
+**CVSS Vector:** CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N
+
+**Scoring Assumption:** Assumes the exposed secret is usable against a network-accessible deployment and a forged session grants access to customer order data. No integrity or availability impact is assumed.
+
+**Scoring Limitation:** Session forgery and historical network accessibility were not independently verified. The score is conditional, not an experimentally confirmed exploit rating.
 
 **Recommendation:** Rotate exposed secrets and store them securely outside source code.
 
@@ -150,26 +154,30 @@ Missing Secure configuration may expose session cookies over unencrypted HTTP co
 
 ## Finding 5: Missing Order-Level Authorization Check
 
-**Evidence:**
+**Original Evidence:**
 Authenticated administrator accessed:
 - GET /order/101 – HTTP 200 – Ali
 - GET /order/102 – HTTP 200 – Sara
 - GET /order/103 – HTTP 200 – Ahmed
 
 **Impact:**
-Customer-level ownership enforcement remains unverified.
+The original order-detail route did not enforce customer ownership checks.
 
 **OWASP Category:** A01 – Broken Access Control
 
-**Remediation Recommendation:**
-Implement customer-specific authentication and verify order ownership before returning order details.
+**Remediation Implemented:**
+Added customer-specific login sessions, filtered customer order lists, and server-side order ownership checks. Administrator access remains role-restricted.
 
-**Retest Status:**
-Administrator access verified. Customer-level cross-customer authorization was not tested.
+**Retest Evidence:**
+- Sara accessed her own order, GET /order/102 – HTTP 200.
+- Sara attempted Ali's order, GET /order/101 – HTTP 403 Forbidden.
+- Customer ownership enforcement passed for this tested account and sample orders.
 
-**CVSS v3.1:** Not assigned – Unauthorized customer-level access was not demonstrated.
+**Retest Status:** Fixed – Retest passed for the tested Sara account.
 
-**Recommendation:** Enforce server-side ownership checks for every customer order request.
+**CVSS v3.1:** Not assigned – The original customer-level unauthorized access was not independently demonstrated.
+
+**Recommendation:** Maintain server-side ownership checks for every customer order request.
 
 ---
 
@@ -178,7 +186,7 @@ Administrator access verified. Customer-level cross-customer authorization was n
 - SQL injection was not confirmed.
 - Invalid login returned a generic error.
 - Unauthenticated order access redirected to login.
-- Customer-level cross-customer authorization was not tested.
+- Customer ownership enforcement was retested using the Sara demo account and sample orders.
 - Secure cookie transmission was not verified over HTTPS.
 - Valid administrator login was not independently retested after remediation.
 - Historical application network accessibility was not established.
