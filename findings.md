@@ -32,12 +32,9 @@ Exposure of the Flask secret key could allow session cookie forgery and unauthor
 
 **Remediation Status:** Fixed in current code; independent exploit retest not performed.
 
-**CVSS v3.1:** 5.3 (Medium) – Provisional.
+**CVSS v3.1:** Not assigned – final scoring requires validation.
 
-**Proposed Vector:**
-CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N
-
-**Scoring Limitation:** Network accessibility and actual session-forgery impact were not independently verified. Final score requires validation.
+**Scoring Limitation:** Historical network accessibility and actual session-forgery impact were not independently verified. A numerical score cannot be justified from the available evidence.
 
 **Recommendation:** Rotate exposed secrets and store them securely outside source code.
 
@@ -66,12 +63,19 @@ An attacker obtaining the credentials could access the administrator's protected
 
 **Remediation Status:** Partially verified.
 
-**CVSS v3.1:** Provisional assessment required.
+**CVSS v3.1:** Final score not assigned because historical network reachability has not been established.
 
-**Proposed Vector:**
-CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N
+**Conditional CVSS v3.1 Scenario (if network-accessible):**
+CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N
 
-**Proposed Score:** 5.3 (Medium), subject to verification of network exposure and actual data impact.
+**Conditional Score:** 7.5 (High).
+
+**Scoring Rationale:**
+- PR:N: Publicly exposed administrator credentials could allow authentication without previously held privileges.
+- C:H: Administrator access could expose customer order information.
+- I:N: Unauthorized data modification was not established.
+- A:N: Availability impact was not established.
+- AV:N remains conditional because historical network accessibility was not verified.
 
 **Recommendation:** Use secure credential storage, password hashing, and credential rotation.
 
@@ -225,12 +229,9 @@ Exposure of the Flask secret key could allow session cookie forgery and unauthor
 
 **Remediation Status:** Fixed in current code; independent exploit retest not performed.
 
-**CVSS v3.1:** 5.3 (Medium) – Provisional.
+**CVSS v3.1:** Not assigned – final scoring requires validation.
 
-**Proposed Vector:**
-CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N
-
-**Scoring Limitation:** Network accessibility and actual session-forgery impact were not independently verified. Final score requires validation.
+**Scoring Limitation:** Historical network accessibility and actual session-forgery impact were not independently verified. A numerical score cannot be justified from the available evidence.
 
 **Recommendation:** Rotate exposed secrets and store them securely outside source code.
 
@@ -259,12 +260,19 @@ An attacker obtaining the credentials could access the administrator's protected
 
 **Remediation Status:** Partially verified.
 
-**CVSS v3.1:** Provisional assessment required.
+**CVSS v3.1:** Final score not assigned because historical network reachability has not been established.
 
-**Proposed Vector:**
-CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N
+**Conditional CVSS v3.1 Scenario (if network-accessible):**
+CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N
 
-**Proposed Score:** 5.3 (Medium), subject to verification of network exposure and actual data impact.
+**Conditional Score:** 7.5 (High).
+
+**Scoring Rationale:**
+- PR:N: Publicly exposed administrator credentials could allow authentication without previously held privileges.
+- C:H: Administrator access could expose customer order information.
+- I:N: Unauthorized data modification was not established.
+- A:N: Availability impact was not established.
+- AV:N remains conditional because historical network accessibility was not verified.
 
 **Recommendation:** Use secure credential storage, password hashing, and credential rotation.
 
