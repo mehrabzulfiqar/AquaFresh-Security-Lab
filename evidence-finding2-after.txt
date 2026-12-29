@@ -1,0 +1,16 @@
+AquaFresh Finding 2 - Post-Fix Retest
+
+Test 1: Invalid login
+Response: HTTP 200
+Result: Invalid credentials rejected.
+
+Test 2: Unauthenticated orders access
+Request: GET /orders without login cookies
+Response: HTTP 302
+Result: Redirected to login page.
+
+Conclusion:
+Unauthenticated access to the orders page was blocked.
+
+Limitation:
+Valid administrator login was not independently retested.

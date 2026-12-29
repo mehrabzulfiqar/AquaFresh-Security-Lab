@@ -88,11 +88,16 @@ The original application did not include important browser security headers. Thi
 **Remediation Status:** Fixed and retested. The application returned HTTP 200 with all three security headers present.
 **Additional Test – Iframe Embedding:**
 
-**Result:** Successful – login page displayed inside the iframe.
+**Original Result:** Login page displayed inside the iframe before security headers were applied.
 
-**Screenshot:** `finding3-iframe-test.png`
+**Retest Result:** BLOCKED – Firefox prevented the login page from being embedded in an iframe.
 
-Actual clickjacking exploitation was not performed.
+**Evidence:** X-Frame-Options: DENY and Content-Security-Policy: frame-ancestors 'none'.
+
+**Retest Screenshot:** `finding3-iframe-retest.png`
+
+**Remediation Status:** Fixed and retested. All three security headers were present in the current application response.
+
 
 **OWASP Category:** A05 – Security Misconfiguration
 

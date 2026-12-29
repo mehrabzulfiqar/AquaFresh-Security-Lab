@@ -173,3 +173,30 @@ Detailed findings and recommendations are documented in `findings.md`.
 Portal mapping and reconnaissance observations are documented in `recon-notes.md`.
 
 All testing was conducted within the authorized local isolated lab.
+
+## Final Security Assessment
+
+The final penetration testing report is available here:
+
+[Download Final Penetration Testing Report](reports/AquaFresh_Final_Penetration_Testing_Report.pdf)
+
+Detailed findings, remediation recommendations, CVSS assessment status, and retest results are documented in `findings.md`.
+
+## Demo Video
+
+The project demonstration video (2 minutes 4 seconds) is available here:
+
+[AquaFresh Security Demo](AquaFresh_Security_Demo.mp4)
+
+## Retest Evidence
+
+Supporting evidence files include:
+
+- `evidence-finding2-after.txt`
+- `evidence-finding3-after.txt`
+- `evidence-finding4-after.txt`
+- `evidence-finding5-admin-retest.txt`
+- `finding2-invalid-login.png`
+- `finding3-iframe-retest.png`
+
+All tests were performed against the local sample application.
