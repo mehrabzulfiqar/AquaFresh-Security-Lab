@@ -1,193 +1,387 @@
-# AquaFresh Security Assessment - Findings
+# AquaFresh Security Assessment – Findings
+
+## Assessment Overview
+
+Application: AquaFresh Water Delivery Portal  
+Environment: Isolated Kali Linux VirtualBox Lab  
+Assessment Type: Defensive Security Assessment  
+Testing Period: December 2026
+
+---
 
 ## Finding 1: Hardcoded Secret Key
 
 **Evidence:**
-
-`app.py` loads the Flask secret key from the `AQUAFRESH_SECRET_KEY` environment variable.
-
-**Evidence type:** Source-code review (`app.py`).
-
-**Observation:** A fixed secret key is assigned directly in the application code. No HTTP request was needed to identify this code-level issue.
+- Original app.py contained a hardcoded Flask secret key.
+- Original source code was committed to a public GitHub repository.
 
 **Impact:**
-The original hardcoded Flask secret key could allow an attacker with access to the exposed key to forge session cookies. The issue was remediated by loading the secret key from the `AQUAFRESH_SECRET_KEY` environment variable. The application now refuses to start if the variable is missing.
 
-**Remediation Status:** Fixed. Environment-based configuration implemented.
+Exposure of the Flask secret key could allow session cookie forgery and unauthorized access to protected customer order information.
 
 **OWASP Category:** A02 – Cryptographic Failures
 
-**CVSS v3.1:** Not scored
+**Remediation:**
+- Removed hardcoded secret key.
+- Loaded the key through AQUAFRESH_SECRET_KEY environment variable.
+- Application refuses to start if the variable is missing.
 
-**Reason:** The original secret key exposure was identified through source-code review. The remediation was verified, but exploitation was not independently retested.
+**Retest:**
+- Environment-based configuration verified.
+- Independent session-forgery retesting was not performed.
 
-**Status:** Fixed and configuration verified.
+**Remediation Status:** Fixed in current code; independent exploit retest not performed.
 
-**Recommendation:**
+**CVSS v3.1:** 5.3 (Medium) – Provisional.
 
-Store the secret securely using environment variables. Do not publish the secret key in a public repository, and rotate it if exposed.
+**Proposed Vector:**
+CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N
+
+**Scoring Limitation:** Network accessibility and actual session-forgery impact were not independently verified. Final score requires validation.
+
+**Recommendation:** Rotate exposed secrets and store them securely outside source code.
 
 ---
 
 ## Finding 2: Hardcoded Login Credentials
 
 **Evidence:**
-
-**Evidence:**
-
-The original application contained hardcoded admin credentials.
-
-**Evidence type:** Source-code review of the original application (`app.py`).
-
-**Observation:** The application compares login inputs against fixed credentials in the source code.
-
-**Request:** POST / with the original demo credentials (password redacted).
-**Response:** HTTP 302 Found; Location: /orders.
+Original Git history confirmed hardcoded administrator credentials.
 
 **Impact:**
-The original hardcoded admin credentials could allow unauthorized users to access the administrative orders page. The issue was remediated by moving the admin username and password hash into environment variables. Password verification is performed using `check_password_hash()`.
+An attacker obtaining the credentials could access the administrator's protected orders and customer order details.
 
-**Remediation Status:** Fixed. Environment-based credentials and password-hash verification implemented.
 **OWASP Category:** A07 – Identification and Authentication Failures
 
-**CVSS v3.1:** Not scored
+**Remediation:**
+- Moved username to an environment variable.
+- Moved password hash to an environment variable.
+- Implemented check_password_hash().
 
-**Reason:** The original hardcoded credentials were identified through source-code review. The remediation was verified in the application code, but independent post-fix authentication retest evidence was not recorded.
+**Retest Evidence:**
+- Invalid credentials rejected.
+- Unauthenticated GET /orders returned HTTP 302.
+- Redirect to login page confirmed.
+- Valid administrator login was not independently retested.
 
-**Status:** Fixed in code. Environment-based credentials and password-hash verification implemented.
-**Severity:** Not assessed – CVSS not scored.
-**Recommendation:**
-Use secure credential storage and password hashing.
+**Remediation Status:** Partially verified.
+
+**CVSS v3.1:** Provisional assessment required.
+
+**Proposed Vector:**
+CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N
+
+**Proposed Score:** 5.3 (Medium), subject to verification of network exposure and actual data impact.
+
+**Recommendation:** Use secure credential storage, password hashing, and credential rotation.
 
 ---
 
 ## Finding 3: Missing Security Headers
 
 **Evidence:**
-**Request:** GET / (local AquaFresh portal)
-
-**Response:** HTTP 200 OK.
-
-Actual response headers inspected:
-
-```text
-Server: Werkzeug/3.1.9 Python/3.11.18
-Content-Type: text/html; charset=utf-8
-Content-Length: 1198
-Connection: close
-```
-
-The response did not include the following security headers:
-
+Original application lacked:
 - X-Frame-Options
 - Content-Security-Policy
 - X-Content-Type-Options
+
 **Impact:**
-The original application did not include important browser security headers. This could increase exposure to risks such as MIME-type sniffing and clickjacking. The issue was addressed by adding X-Content-Type-Options, X-Frame-Options, and Content-Security-Policy headers.
-
-**Remediation Status:** Fixed and retested. The application returned HTTP 200 with all three security headers present.
-**Additional Test – Iframe Embedding:**
-
-**Original Result:** Login page displayed inside the iframe before security headers were applied.
-
-**Retest Result:** BLOCKED – Firefox prevented the login page from being embedded in an iframe.
-
-**Evidence:** X-Frame-Options: DENY and Content-Security-Policy: frame-ancestors 'none'.
-
-**Retest Screenshot:** `finding3-iframe-retest.png`
-
-**Remediation Status:** Fixed and retested. All three security headers were present in the current application response.
-
+Missing browser security protections could increase exposure to clickjacking and MIME-type sniffing risks.
 
 **OWASP Category:** A05 – Security Misconfiguration
 
-**CVSS v3.1:** Not scored
+**Remediation:**
+Implemented:
+- X-Content-Type-Options: nosniff
+- X-Frame-Options: DENY
+- Content-Security-Policy: default-src 'self'; frame-ancestors 'none'
 
-**Reason:** Missing security headers were identified, but no exploitable security impact was demonstrated.
+**Retest Evidence:**
+- HTTP 200 OK.
+- All three headers present.
+- Iframe embedding blocked by Firefox.
 
-**Recommendation:**
+**Remediation Status:** Fixed and retested.
 
-Configure X-Frame-Options or CSP frame-ancestors, X-Content-Type-Options: nosniff, and an appropriate Content-Security-Policy.
+**CVSS v3.1:** Not assigned – demonstrated security impact was insufficient to establish a defensible numerical score.
+
+**Recommendation:** Maintain security headers and review Content-Security-Policy regularly.
 
 ---
 
 ## Finding 4: Session Cookie Configuration
 
 **Evidence:**
-**Request:** POST / with valid demo login credentials
-Session cookie inspection showed:
+Original cookie configuration:
+- HttpOnly: True
 - Secure: False
-- HttpOnly: True
 - SameSite: Not specified
-**Response:**  HTTP 302 Found. Set-Cookie attributes: HttpOnly and Path=/. Secure and SameSite were not specified.
-**After Remediation / Retest:**
-
-HTTP Status: 200
-Final page: /orders
-Session cookie attributes:
-- HttpOnly: True
-- SameSite: Lax
-- Secure: False (local HTTP lab; production should use HTTPS)
-
-Retest evidence: `evidence-finding4-after.txt`
 
 **Impact:**
-The absence of the Secure attribute means the session cookie may be transmitted over unencrypted HTTP connections, exposing it to interception on an insecure network. The SameSite attribute is also not explicitly configured, which may increase CSRF risk depending on browser defaults and application behavior. The HttpOnly attribute is enabled, which helps protect the cookie from JavaScript access.
+Missing Secure configuration may expose session cookies over unencrypted HTTP connections.
 
 **OWASP Category:** A05 – Security Misconfiguration
 
-**CVSS v3.1:** Not scored
-**Reason:** Secure cookie transmission could not be assessed under the local HTTP-only lab environment.
-**Status:** Partially fixed and retested
+**Remediation:**
+- HttpOnly enabled.
+- SameSite configured as Lax.
+- Secure remains False in the local HTTP lab.
 
-**Recommendation:**
-Enable the Secure attribute when deploying over HTTPS and configure an appropriate SameSite policy, such as Lax. Keep HttpOnly enabled.
+**Retest Evidence:**
+- Login retest HTTP 200.
+- Final page: /orders.
+- HttpOnly: True.
+- SameSite: Lax.
+- Secure: False.
+
+**Limitation:** HTTPS behavior was not tested.
+
+**Remediation Status:** Partially fixed and retested.
+
+**CVSS v3.1:** Not assigned – HTTPS exposure and exploit impact were not demonstrated.
+
+**Recommendation:** Enable Secure in HTTPS deployment and retain HttpOnly and appropriate SameSite settings.
 
 ---
 
 ## Finding 5: Missing Order-Level Authorization Check
 
 **Evidence:**
-
-After successfully logging in with the demo admin account, the following requests were tested:
-
-| Request | Response | Customer displayed |
-|---|---|---|
-| GET /order/101 | HTTP 200 OK | Ali |
-| GET /order/102 | HTTP 200 OK | Sara |
-| GET /order/103 | HTTP 200 OK | Ahmed |
-
-All three order detail pages were accessible through the same authenticated admin account.
-
-**Additional Evidence – Source-Code Review:**
-
-The `/order/<int:order_id>` route checks whether a user is logged in but does not verify order ownership.
-
-**Testing Limitation:**
-Only the admin account was available. Customer-level access and cross-customer authorization were not tested. Therefore, unauthorized customer access remains unconfirmed.
+Authenticated administrator accessed:
+- GET /order/101 – HTTP 200 – Ali
+- GET /order/102 – HTTP 200 – Sara
+- GET /order/103 – HTTP 200 – Ahmed
 
 **Impact:**
-
-The application does not currently demonstrate customer-level ownership enforcement. Unauthorized customer access has not been confirmed.
+Customer-level ownership enforcement remains unverified.
 
 **OWASP Category:** A01 – Broken Access Control
 
-**CVSS Score:** Not scored – further verification required.
+**Remediation Recommendation:**
+Implement customer-specific authentication and verify order ownership before returning order details.
 
-**Severity:** Unconfirmed.
+**Retest Status:**
+Administrator access verified. Customer-level cross-customer authorization was not tested.
 
-**Recommendation:**
+**CVSS v3.1:** Not assigned – Unauthorized customer-level access was not demonstrated.
 
-Implement customer-specific authentication and verify that each requested order belongs to the authenticated customer before displaying its details.
+**Recommendation:** Enforce server-side ownership checks for every customer order request.
 
 ---
 
 ## Testing Limitations
 
 - SQL injection was not confirmed.
-- Invalid login handling returned a generic error.
-  - Invalid password test: POST / with username=admin and password=wrong123 returned HTTP 200 with "Invalid username or password".
-  - SQL injection probe: POST / with a quote character in the username returned HTTP 200; no SQL error was observed.
+- Invalid login returned a generic error.
 - Unauthenticated order access redirected to login.
-- Customer-level cross-customer access was not demonstrated because separate customer accounts were unavailable.
-- All testing was performed on the local isolated AquaFresh lab.
+- Customer-level cross-customer authorization was not tested.
+- Secure cookie transmission was not verified over HTTPS.
+- Valid administrator login was not independently retested after remediation.
+- Historical application network accessibility was not established.
+- All testing was performed within the isolated local AquaFresh lab.
+- No external systems were tested.
+
+---
+
+## Overall Assessment
+
+Five security findings were documented.
+
+Security improvements were implemented for secret management, authentication, browser security headers, and session cookie configuration.
+
+Retest evidence confirms several remediation results. Some tests remain incomplete and are documented as limitations.
+
+CVSS scores are provisional or unassigned where sufficient evidence was unavailable. Final scoring requires validation of exploitability and business impact.# AquaFresh Security Assessment – Findings
+
+## Assessment Overview
+
+Application: AquaFresh Water Delivery Portal  
+Environment: Isolated Kali Linux VirtualBox Lab  
+Assessment Type: Defensive Security Assessment  
+Testing Period: December 2026
+
+---
+
+## Finding 1: Hardcoded Secret Key
+
+**Evidence:**
+- Original app.py contained a hardcoded Flask secret key.
+- Original source code was committed to a public GitHub repository.
+
+**Impact:**
+
+Exposure of the Flask secret key could allow session cookie forgery and unauthorized access to protected customer order information.
+
+**OWASP Category:** A02 – Cryptographic Failures
+
+**Remediation:**
+- Removed hardcoded secret key.
+- Loaded the key through AQUAFRESH_SECRET_KEY environment variable.
+- Application refuses to start if the variable is missing.
+
+**Retest:**
+- Environment-based configuration verified.
+- Independent session-forgery retesting was not performed.
+
+**Remediation Status:** Fixed in current code; independent exploit retest not performed.
+
+**CVSS v3.1:** 5.3 (Medium) – Provisional.
+
+**Proposed Vector:**
+CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N
+
+**Scoring Limitation:** Network accessibility and actual session-forgery impact were not independently verified. Final score requires validation.
+
+**Recommendation:** Rotate exposed secrets and store them securely outside source code.
+
+---
+
+## Finding 2: Hardcoded Login Credentials
+
+**Evidence:**
+Original Git history confirmed hardcoded administrator credentials.
+
+**Impact:**
+An attacker obtaining the credentials could access the administrator's protected orders and customer order details.
+
+**OWASP Category:** A07 – Identification and Authentication Failures
+
+**Remediation:**
+- Moved username to an environment variable.
+- Moved password hash to an environment variable.
+- Implemented check_password_hash().
+
+**Retest Evidence:**
+- Invalid credentials rejected.
+- Unauthenticated GET /orders returned HTTP 302.
+- Redirect to login page confirmed.
+- Valid administrator login was not independently retested.
+
+**Remediation Status:** Partially verified.
+
+**CVSS v3.1:** Provisional assessment required.
+
+**Proposed Vector:**
+CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N
+
+**Proposed Score:** 5.3 (Medium), subject to verification of network exposure and actual data impact.
+
+**Recommendation:** Use secure credential storage, password hashing, and credential rotation.
+
+---
+
+## Finding 3: Missing Security Headers
+
+**Evidence:**
+Original application lacked:
+- X-Frame-Options
+- Content-Security-Policy
+- X-Content-Type-Options
+
+**Impact:**
+Missing browser security protections could increase exposure to clickjacking and MIME-type sniffing risks.
+
+**OWASP Category:** A05 – Security Misconfiguration
+
+**Remediation:**
+Implemented:
+- X-Content-Type-Options: nosniff
+- X-Frame-Options: DENY
+- Content-Security-Policy: default-src 'self'; frame-ancestors 'none'
+
+**Retest Evidence:**
+- HTTP 200 OK.
+- All three headers present.
+- Iframe embedding blocked by Firefox.
+
+**Remediation Status:** Fixed and retested.
+
+**CVSS v3.1:** Not assigned – demonstrated security impact was insufficient to establish a defensible numerical score.
+
+**Recommendation:** Maintain security headers and review Content-Security-Policy regularly.
+
+---
+
+## Finding 4: Session Cookie Configuration
+
+**Evidence:**
+Original cookie configuration:
+- HttpOnly: True
+- Secure: False
+- SameSite: Not specified
+
+**Impact:**
+Missing Secure configuration may expose session cookies over unencrypted HTTP connections.
+
+**OWASP Category:** A05 – Security Misconfiguration
+
+**Remediation:**
+- HttpOnly enabled.
+- SameSite configured as Lax.
+- Secure remains False in the local HTTP lab.
+
+**Retest Evidence:**
+- Login retest HTTP 200.
+- Final page: /orders.
+- HttpOnly: True.
+- SameSite: Lax.
+- Secure: False.
+
+**Limitation:** HTTPS behavior was not tested.
+
+**Remediation Status:** Partially fixed and retested.
+
+**CVSS v3.1:** Not assigned – HTTPS exposure and exploit impact were not demonstrated.
+
+**Recommendation:** Enable Secure in HTTPS deployment and retain HttpOnly and appropriate SameSite settings.
+
+---
+
+## Finding 5: Missing Order-Level Authorization Check
+
+**Evidence:**
+Authenticated administrator accessed:
+- GET /order/101 – HTTP 200 – Ali
+- GET /order/102 – HTTP 200 – Sara
+- GET /order/103 – HTTP 200 – Ahmed
+
+**Impact:**
+Customer-level ownership enforcement remains unverified.
+
+**OWASP Category:** A01 – Broken Access Control
+
+**Remediation Recommendation:**
+Implement customer-specific authentication and verify order ownership before returning order details.
+
+**Retest Status:**
+Administrator access verified. Customer-level cross-customer authorization was not tested.
+
+**CVSS v3.1:** Not assigned – Unauthorized customer-level access was not demonstrated.
+
+**Recommendation:** Enforce server-side ownership checks for every customer order request.
+
+---
+
+## Testing Limitations
+
+- SQL injection was not confirmed.
+- Invalid login returned a generic error.
+- Unauthenticated order access redirected to login.
+- Customer-level cross-customer authorization was not tested.
+- Secure cookie transmission was not verified over HTTPS.
+- Valid administrator login was not independently retested after remediation.
+- Historical application network accessibility was not established.
+- All testing was performed within the isolated local AquaFresh lab.
+- No external systems were tested.
+
+---
+
+## Overall Assessment
+
+Five security findings were documented.
+
+Security improvements were implemented for secret management, authentication, browser security headers, and session cookie configuration.
+
+Retest evidence confirms several remediation results. Some tests remain incomplete and are documented as limitations.
+
+CVSS scores are provisional or unassigned where sufficient evidence was unavailable. Final scoring requires validation of exploitability and business impact.
